@@ -1,0 +1,6 @@
+{
+  "name": "Brainrot.io",
+  "description": "Real-time multiplayer Diep.io arena with branching brainrot character evolution trees, thematic stat upgrades, special abilities, and synthesized signature death sounds.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
