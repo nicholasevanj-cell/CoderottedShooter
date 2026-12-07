@@ -202,13 +202,17 @@ export default function App() {
   useEffect(() => {
     let closedByUser = false;
     let reconnectTimer: number | undefined;
+    let reconnectAttempt = 0;
 
     const connect = () => {
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const ws = new WebSocket(`${protocol}//${window.location.host}/ws`);
+      const customWsUrl = (import.meta.env.VITE_WS_URL as string | undefined)?.trim();
+      const wsUrl = customWsUrl || `${protocol}//${window.location.host}/ws`;
+      const ws = new WebSocket(wsUrl);
       wsRef.current = ws;
 
       ws.onopen = () => {
+        reconnectAttempt = 0;
         const queued = pendingJoinRef.current;
         if (queued) {
           pendingJoinRef.current = null;
@@ -440,7 +444,9 @@ export default function App() {
 
       ws.onclose = () => {
         if (!closedByUser) {
-          reconnectTimer = window.setTimeout(connect, 1000);
+          const delayMs = Math.min(30000, 1000 * 2 ** reconnectAttempt);
+          reconnectAttempt = Math.min(reconnectAttempt + 1, 5);
+          reconnectTimer = window.setTimeout(connect, delayMs);
         }
       };
     };

@@ -52,14 +52,15 @@ let marioCoinImg: HTMLImageElement | null = null;
 let fogCanvas: HTMLCanvasElement | null = null;
 
 if (typeof Image !== 'undefined') {
+  const baseUrl = import.meta.env.BASE_URL || '/';
   pentagonImg = new Image();
-  pentagonImg.src = '/assets/aistudio/image_d089dd64.png';
+  pentagonImg.src = `${baseUrl}assets/aistudio/image_d089dd64.png`;
 
   pirateTokenImg = new Image();
-  pirateTokenImg.src = '/assets/aistudio/image_fae5e6b6.png';
+  pirateTokenImg.src = `${baseUrl}assets/aistudio/image_fae5e6b6.png`;
 
   marioCoinImg = new Image();
-  marioCoinImg.src = '/assets/aistudio/image_4f625dc8.png';
+  marioCoinImg.src = `${baseUrl}assets/aistudio/image_4f625dc8.png`;
 }
 
 function drawRoundedRect(

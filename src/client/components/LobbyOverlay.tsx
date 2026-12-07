@@ -68,11 +68,16 @@ export function LobbyOverlay({
   useEffect(() => {
     if (mode !== 'multiplayer') return;
     let active = true;
+    const apiBase = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') || '';
     const loadRooms = () => {
-      fetch('/api/rooms')
-        .then((r) => r.json())
-        .then((data: { rooms?: RoomSummary[] }) => {
-          if (active && Array.isArray(data.rooms)) {
+      fetch(`${apiBase}/api/rooms`)
+        .then((r) => {
+          const ct = r.headers.get('content-type') || '';
+          if (!r.ok || !ct.includes('application/json')) return null;
+          return r.json();
+        })
+        .then((data: { rooms?: RoomSummary[] } | null) => {
+          if (active && data && Array.isArray(data.rooms)) {
             setRooms(data.rooms);
           }
         })
