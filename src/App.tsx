@@ -552,7 +552,7 @@ export default function App() {
 
   const handleCopyRoomLink = () => {
     const activeRoom = hudSnapshot?.roomId ?? roomId;
-    const shareUrl = `${window.location.origin}/?room=${encodeURIComponent(activeRoom)}`;
+    const shareUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(activeRoom)}`;
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(shareUrl).catch(() => {});
     }

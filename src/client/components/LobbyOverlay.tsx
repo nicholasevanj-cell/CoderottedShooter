@@ -93,7 +93,7 @@ export function LobbyOverlay({
 
   const handleCopyInvite = () => {
     const cleanRoom = roomId.trim() || 'global';
-    const inviteUrl = `${window.location.origin}/?room=${encodeURIComponent(cleanRoom)}`;
+    const inviteUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(cleanRoom)}`;
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(inviteUrl).catch(() => {});
     }

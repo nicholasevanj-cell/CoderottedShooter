@@ -31,16 +31,35 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
+      - name: Configure GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
       - name: Build production bundle
         run: npm run build
         env:
-          VITE_BASE_PATH: '/'
+          VITE_BASE_PATH: '${{ steps.pages.outputs.base_path }}/'
+
+      - name: Verify built dist assets
+        run: |
+          node -e '
+          const fs = require("fs");
+          const path = require("path");
+          const html = fs.readFileSync("dist/index.html", "utf8");
+          const base = ("${{ steps.pages.outputs.base_path }}/" || "/").replace(/\/+/g, "/");
+          const matches = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css|svg|ico))"/g)].map(m => m[1]);
+          if (matches.length === 0) throw new Error("No built assets found in dist/index.html");
+          for (const url of matches) {
+            if (!url.startsWith(base)) throw new Error(`Asset ${url} does not start with base ${base}`);
+            const rel = url.slice(base.length);
+            const file = path.join("dist", rel);
+            if (!fs.existsSync(file)) throw new Error(`Missing built asset: ${file}`);
+          }
+          console.log("Verified dist/index.html assets:", matches);
+          '
 
       - name: Copy index.html to 404.html fallback
         run: cp dist/index.html dist/404.html
-
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
 
       - name: Upload dist artifact
         uses: actions/upload-pages-artifact@v3
